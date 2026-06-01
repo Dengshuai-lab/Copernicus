@@ -1,0 +1,85 @@
+import h5py
+def read_h5_file(h5_path: str, modalities: list[str] | None = None) -> dict:
+    """读取单个 H5 文件，返回样本数据字典和缺失时间步掩码。
+
+    Args:
+        h5_path: H5 文件路径。
+        modalities: 需要读取的模态列表。为 None 时读取所有模态。
+
+    Returns:
+        元组 (sample_dict, missing_timesteps_masks)。
+    """
+    sample_dict = {}
+    missing_timesteps_masks = {}
+
+    with h5py.File(h5_path, "r") as h5file:
+        keys = list(h5file.keys())
+        # logger.info(f"H5 文件包含的键: {keys}")
+
+        for k in keys:
+            if k == "missing_timesteps_masks":
+                for mk, mv in h5file[k].items():
+                    if modalities is None or mk in modalities:
+                        missing_timesteps_masks[mk] = mv[()]
+                continue
+
+            if modalities is None or k in modalities or k == "timestamps":
+                sample_dict[k] = h5file[k][()]
+
+    return sample_dict, missing_timesteps_masks
+
+# def get_args_parser(add_help: bool = True):
+#     parser = argparse.ArgumentParser("DINOv3 training", add_help=add_help)
+#     parser.add_argument("--config-file", default="/mnt/ht2-nas2/00-model/00-limx/Codes/dinov3-main/dinov3/configs/train/vitl_im1k_lin834.yaml", metavar="FILE", help="path to config file")
+#     parser.add_argument(
+#         "--no-resume",
+#         action="store_true",
+#         help="Whether to not attempt to resume from the checkpoint directory. ",
+#     )
+#     parser.add_argument("--eval-only", action="store_true", help="perform evaluation only")
+#     parser.add_argument("--eval", type=str, default="", help="Eval type to perform")
+#     parser.add_argument(
+#         "--eval_pretrained_weights",
+#         type=str,
+#         default="",
+#         help="Path to pretrained weights",
+#     )
+#     parser.add_argument(
+#         "opts",
+#         help="""
+# Modify config options at the end of the command. For Yacs configs, use
+# space-separated "PATH.KEY VALUE" pairs.
+# For python-based LazyConfig, use "path.key=value".
+#         """.strip(),
+#         default=None,
+#         nargs=argparse.REMAINDER,
+#     )
+#     parser.add_argument(
+#         "--output-dir",
+#         default="./local_dino",
+#         type=str,
+#         help="Path to save logs and checkpoints.",
+#     )
+#     parser.add_argument("--seed", default=0, type=int, help="RNG seed")
+#     parser.add_argument(
+#         "--benchmark-codebase",
+#         action="store_true",
+#         help="test the codebase for a few iters",
+#     )
+#     parser.add_argument("--test-ibot", action="store_true", help="test ibot")
+#     parser.add_argument("--profiling", action="store_true", help="do profiling")
+#     parser.add_argument("--dump-fsdp-weights", action="store_true", help="dump fsdp weights")
+#     parser.add_argument("--record_ref_losses", action="store_true", help="record reference losses")
+#     parser.add_argument("--ref_losses_path", default="", type=str)
+#     parser.add_argument("--multi-distillation", action="store_true", help="run multi-distillation")
+
+    
+#     return parser
+
+# # args = get_args_parser().parse_args()
+
+if __name__ == "__main__":
+    h5_path = "/mnt/ht2-nas2/QH_Group/H5_DIR/h5py_data_w_missing_timesteps_zstd_3_128_x_4/cdl_landsat_openstreetmap_raster_sentinel1_sentinel2_l2a_srtm_worldcereal_worldcover_wri_canopy_height_map/3996/sample_197.h5"
+    modalities = ["sentinel2_l2a", "sentinel1", "landsat"]
+    sample_dict, missing_timesteps_masks = read_h5_file(h5_path, modalities)
+    print(sample_dict)

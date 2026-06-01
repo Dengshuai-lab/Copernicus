@@ -1,0 +1,2 @@
+处理文件/mnt/qh2-nas3/EO_Pretrian_Data_zhejiang_Corpernius_fmt/test4/example-000000.tar
+sample_key:679440
